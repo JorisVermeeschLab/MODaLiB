@@ -1,0 +1,5 @@
+# Loaded automatically by Snakemake. Only missing or outdated files are rebuilt (use --forcerun <rule> to redo a step)
+rerun-triggers: mtime
+rerun-incomplete: true
+# A failing sample does not stop the others
+keep-going: true

@@ -1,0 +1,480 @@
+
+import os
+import csv
+from pathlib import Path
+
+
+configfile: "config/config.yaml"
+
+
+# --------------------------------------------------
+# Samples
+# --------------------------------------------------
+
+with open("config/samples.csv", newline="") as f:
+    reader = csv.DictReader(f, delimiter=",")
+    rows = list(reader)
+
+sample_ids = [row["sample_id"] for row in rows]
+
+if not sample_ids or len(sample_ids) != len(set(sample_ids)):
+    raise ValueError(
+        "Sample table is empty or contains duplicate sample identifiers"
+    )
+
+samples = {
+    row["sample_id"]: {
+        "bam": os.path.join(config["data"]["folder"], row["bam"]),
+        "reference": row["reference"].strip(),
+    }
+    for row in rows
+}
+
+SAMPLES = list(samples)
+
+for sample, info in samples.items():
+    if info["reference"] not in {"ref1", "ref2"}:
+        raise ValueError(
+            f"Invalid reference for sample {sample}: "
+            f"{info['reference']!r}"
+        )
+
+
+def bam_of(wc):
+    return samples[wc.sample]["bam"]
+
+
+def genome_of(wc):
+    reference = samples[wc.sample]["reference"]
+    if reference == "ref1":
+        return config["references"]["genome"]
+    else:
+        return config["references"]["genome_alt"]
+
+
+def genome_2bits_of(wc):
+    reference = samples[wc.sample]["reference"]
+    if reference == "ref1":
+        return config["references"]["genome_2bits"]
+    else:
+        return config["references"]["genome_alt_2bits"]
+
+
+# --------------------------------------------------
+# Avoiding unnecessary recomputation
+# --------------------------------------------------
+# The GC-corrected and downsampled BAMs are temporary. When they are recreated, Snakemake reruns all the rules that
+# read them, even if their outputs exist. Therefore, only the missing outputs are listed as final targets.
+# To redo a step (or a realigned sample), delete its outputs.
+# Use --config only_missing=false to list all the outputs, and benchmark_keep_downsampled=true to keep the
+# downsampled BAMs (2-4 GB per sample).
+
+ONLY_MISSING = str(config.get("only_missing", True)).lower() == "true"
+
+
+def incomplete_marker(path):
+    # Snakemake marks the outputs of running jobs in .snakemake/incomplete/<base64 of path>
+    from base64 import urlsafe_b64encode
+    b64 = urlsafe_b64encode(path.encode()).decode()
+    chunks = [b64[i:i + 254] for i in range(0, len(b64), 254)]
+    return os.path.join(".snakemake", "incomplete", *["@" + c for c in chunks[:-1]], chunks[-1])
+
+
+def pending(paths):
+    if not ONLY_MISSING:
+        return paths
+    return [p for p in paths if not os.path.exists(p) or os.path.exists(incomplete_marker(p))]
+
+
+def maybe_temp(path):
+    return path if config.get("benchmark_keep_downsampled", False) else temp(path)
+
+
+# --------------------------------------------------
+# Optional benchmarking
+# --------------------------------------------------
+
+RUN_BENCHMARK = (
+    str(config.get("benchmark", False)).lower() == "true"
+)
+
+if RUN_BENCHMARK:
+    benchmark_inputs = config.get("benchmark_inputs", {})
+
+    required_inputs = (
+        "chrom_sizes",
+        "delfi_bins",
+        "wps_sites",
+        "gap_file"
+    )
+
+    missing_inputs = [
+        key
+        for key in required_inputs
+        if not isinstance(benchmark_inputs.get(key), str)
+        or not benchmark_inputs[key]
+    ] if isinstance(benchmark_inputs, dict) else list(required_inputs)
+
+    if missing_inputs:
+        raise ValueError(
+            "Benchmarking enabled, but benchmark_inputs is missing: "
+            + ", ".join(missing_inputs)
+        )
+
+benchmark_outputs = (
+    expand(
+        [
+            "results/benchmarks/{sample}/benchmark.json",
+            "results/benchmarks/{sample}/wps/wps_fft.tsv",
+            "results/benchmarks/{sample}/griffin/griffin.GC_corrected.coverage.tsv",
+        ] + (["results/benchmarks/{sample}/umac/umac.tsv"] if "umac" in config else [])
+          + (["results/benchmarks/{sample}/themis/themis.npz"] if "themis" in config else []),
+        sample=SAMPLES
+    )
+    if RUN_BENCHMARK
+    else []
+)
+
+
+# --------------------------------------------------
+# Final targets
+# --------------------------------------------------
+
+rule all:
+    input:
+        pending(expand(
+            "results/features/{sample}/50kb-noXY.npz",
+            sample=SAMPLES
+        )),
+        pending(expand(
+            "results/features/{sample}/msi.npz",
+            sample=SAMPLES
+        )),
+        pending(benchmark_outputs)
+
+
+# --------------------------------------------------
+# Benchmarking
+# --------------------------------------------------
+
+if RUN_BENCHMARK:
+
+    rule benchmark_contenders:
+        priority: 1
+
+        input:
+            bam=ancient("results/gcparagon/{sample}.bam"),
+            bai=ancient("results/gcparagon/{sample}.bam.bai"),
+            chrom_sizes=config["benchmark_inputs"]["chrom_sizes"],
+            delfi_bins=config["benchmark_inputs"]["delfi_bins"],
+            gap_file=config["benchmark_inputs"]["gap_file"],
+            reference=genome_of
+
+        output:
+            manifest="results/benchmarks/{sample}/benchmark.json"
+
+        threads: config.get("benchmark_threads", 8)
+
+        log:
+            "logs/benchmark/{sample}.log"
+
+        benchmark:
+            "results/benchmarks/{sample}/snakemake.tsv"
+
+        script:
+            "scripts/run_benchmarks.py"
+
+    # Use the same number of fragments as for the features of MODaLiB
+
+    rule benchmark_downsample:
+        priority: 1
+
+        input:
+            bam=ancient("results/gcparagon/{sample}.bam"),
+            bai=ancient("results/gcparagon/{sample}.bam.bai")
+
+        output:
+            bam=maybe_temp("results/benchmarks/{sample}/downsampled.bam"),
+            bai=maybe_temp("results/benchmarks/{sample}/downsampled.bam.bai")
+
+        threads: 4
+
+        params:
+            n_fragments=config.get("benchmark_downsample_fragments", config["modalib"]["target_n_fragments"]),
+            seed=0
+
+        log:
+            "logs/benchmark/{sample}.downsample.log"
+
+        shell:
+            """
+            n_reads=$(samtools idxstats {input.bam} | awk '{{s += $3}} END {{print s}}')
+            frac=$(awk -v n="$n_reads" -v t="{params.n_fragments}" 'BEGIN {{f = 2 * t / n; if (f >= 1) print 1; else printf "%.6f", f}}')
+            echo "reads=$n_reads fraction=$frac" > {log}
+            if [ "$frac" = "1" ]; then
+                cp {input.bam} {output.bam}
+            else
+                samtools view -@ {threads} -b -s {params.seed}${{frac#0}} -o {output.bam} {input.bam} 2>> {log}
+            fi
+            samtools index -@ {threads} {output.bam} 2>> {log}
+            """
+
+    rule benchmark_wps:
+        priority: 1
+
+        input:
+            bam=ancient("results/benchmarks/{sample}/downsampled.bam"),
+            bai=ancient("results/benchmarks/{sample}/downsampled.bam.bai"),
+            wps_sites=config["benchmark_inputs"]["wps_sites"]
+
+        output:
+            tsv="results/benchmarks/{sample}/wps/wps_fft.tsv"
+
+        threads: config.get("benchmark_threads", 8)
+
+        resources:
+            mem_mb=8000
+
+        log:
+            "logs/benchmark/{sample}.wps.log"
+
+        script:
+            "scripts/run_wps.py"
+
+    rule benchmark_griffin:
+        priority: 1
+
+        input:
+            bam=ancient("results/benchmarks/{sample}/downsampled.bam"),
+            bai=ancient("results/benchmarks/{sample}/downsampled.bam.bai"),
+            chrom_sizes=config["benchmark_inputs"]["chrom_sizes"],
+            reference=genome_of,
+            griffin_sites=config["griffin"]["sites"]
+
+        output:
+            tsv="results/benchmarks/{sample}/griffin/griffin.GC_corrected.coverage.tsv"
+
+        threads: config.get("benchmark_threads", 8)
+
+        resources:
+            mem_mb=8000
+
+        params:
+            griffin_root=config["griffin"]["root"]
+
+        log:
+            "logs/benchmark/{sample}.griffin.log"
+
+        script:
+            "scripts/run_griffin.py"
+
+    if "umac" in config:
+        rule benchmark_umac:
+            priority: 1
+
+            input:
+                bam=ancient("results/benchmarks/{sample}/downsampled.bam"),
+                bai=ancient("results/benchmarks/{sample}/downsampled.bam.bai"),
+                reference=genome_of,
+                chain=config["umac"]["chain"]
+
+            output:
+                tsv="results/benchmarks/{sample}/umac/umac.tsv"
+
+            threads: 4
+
+            resources:
+                mem_mb=8000
+
+            params:
+                umac_root=config["umac"]["root"],
+                jar=config["umac"]["jar"],
+                java_mem=config["umac"].get("java_mem", "8g"),
+                java=config["umac"].get("java", "java"),
+                rscript=config["umac"].get("rscript", "Rscript"),
+                converter=workflow.source_path("scripts/bwameth_to_bismark.py")
+
+            log:
+                "logs/benchmark/{sample}.umac.log"
+
+            script:
+                "scripts/run_umac.py"
+
+    # THEMIS has its own GC correction, and downsamples the original BAM itself
+
+    if "themis" in config:
+        rule benchmark_themis:
+            priority: 1
+
+            input:
+                bam=bam_of,
+                reference=genome_of,
+                bins=config["themis"]["bins"]
+
+            output:
+                npz="results/benchmarks/{sample}/themis/themis.npz"
+
+            threads: config.get("benchmark_threads", 8)
+
+            resources:
+                mem_mb=16000
+
+            params:
+                n_fragments=config.get("benchmark_downsample_fragments", config["modalib"]["target_n_fragments"]),
+                seed=0,
+                scripts_folder=os.path.join(workflow.basedir, "scripts")
+
+            log:
+                "logs/benchmark/{sample}.themis.log"
+
+            script:
+                "scripts/run_themis.py"
+
+
+# --------------------------------------------------
+# Reference preprocessing
+# --------------------------------------------------
+
+rule preprocess_reference_expression:
+    priority: 100
+
+    input:
+        h5ad=config["references"]["tabula_sapiens"]
+
+    output:
+        npz="results/reference_expression/mat.npz"
+
+    log:
+        "logs/preprocess_reference_expression.log"
+
+    script:
+        "scripts/preprocess_reference_expression.py"
+
+
+# --------------------------------------------------
+# GCparagon
+# --------------------------------------------------
+
+rule gcparagon:
+    priority: 0
+
+    input:
+        bam=bam_of,
+        reference=genome_2bits_of
+
+    output:
+        bam=temp("results/gcparagon/{sample}.bam"),
+        bai=temp("results/gcparagon/{sample}.bam.bai")
+
+    threads:
+        config["gcparagon"].get("threads", 8)
+
+    params:
+        tool=config["tools"]["gcparagon"],
+
+    log:
+        "logs/gcparagon/{sample}.log"
+
+    script:
+        "scripts/run_gcparagon.py"
+
+
+# --------------------------------------------------
+# MethylDackel
+# --------------------------------------------------
+
+rule methyldackel:
+    priority: 10
+
+    input:
+        bam=ancient("results/gcparagon/{sample}.bam"),
+        bai=ancient("results/gcparagon/{sample}.bam.bai"),
+        ref=genome_of
+
+    output:
+        mbias="results/methylation/{sample}/{sample}_mbias.tsv"
+
+    threads:
+        config["methyldackel"].get("threads", 8)
+
+    params:
+        tool=config["tools"]["methyldackel"]
+
+    log:
+        "logs/methyldackel/{sample}.log"
+
+    script:
+        "scripts/run_methyldackel.py"
+
+
+# --------------------------------------------------
+# BamConvertor
+# --------------------------------------------------
+
+rule bamconvertor:
+    priority: 20
+
+    input:
+        bam=ancient("results/gcparagon/{sample}.bam"),
+        bai=ancient("results/gcparagon/{sample}.bam.bai"),
+        reference=genome_of,
+        mbias="results/methylation/{sample}/{sample}_mbias.tsv"
+
+    output:
+        modalib="results/modalib/{sample}.modalib",
+        jag="results/modalib/{sample}.modalib.jag",
+        ms="results/modalib/{sample}.modalib.ms.txt"
+
+    threads: 1
+
+    resources:
+        mem_mb=16000
+
+    params:
+        tool=config["tools"]["bamconvertor"]
+
+    log:
+        "logs/bamconvertor/{sample}.log"
+
+    script:
+        "scripts/run_bamconvertor.py"
+
+
+# --------------------------------------------------
+# MODaLiB feature extraction
+# --------------------------------------------------
+
+rule feature_extraction:
+    priority: 30
+
+    input:
+        modalib="results/modalib/{sample}.modalib",
+        modalib_jag="results/modalib/{sample}.modalib.jag",
+        modalib_ms="results/modalib/{sample}.modalib.ms.txt",
+        mbias="results/methylation/{sample}/{sample}_mbias.tsv"
+
+    output:
+        ctcf="results/features/{sample}/ctcf-noXY.npz",
+        windows="results/features/{sample}/50kb-noXY.npz",
+        promoters="results/features/{sample}/promoters-noXY.npz",
+        tss="results/features/{sample}/tss-noXY.npz",
+        genebodies="results/features/{sample}/genebodies-noXY.npz",
+        metdecode="results/features/{sample}/metdecode-noXY.npz",
+        colorectal="results/features/{sample}/meth.npz",
+        msi="results/features/{sample}/msi.npz"
+
+    threads: 1
+
+    resources:
+        mem_mb=8000
+
+    params:
+        nuc_reference=config["references"]["nucleosomes"],
+        downsample=config["modalib"]["downsample"],
+        target_n_fragments=config["modalib"]["target_n_fragments"]
+
+    log:
+        "logs/feature_extraction/{sample}.log"
+
+    script:
+        "scripts/run_feature_extraction.py"

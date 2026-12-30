@@ -1,0 +1,161 @@
+sample_id,cohort,category,DELFI,WPS,GRIFFIN,UMaC,THEMIS,ichorCNA
+GC140036,in-house,cancer,,missing,missing,missing,,
+GC140042,in-house,cancer,,missing,missing,missing,,
+GC140049,in-house,cancer,,missing,missing,missing,,
+GC140053,in-house,cancer,,missing,missing,missing,,
+GC146351,in-house,cancer,,missing,missing,missing,,
+GC146354,in-house,cancer,,missing,missing,missing,,
+GC146364,in-house,cancer,,missing,missing,missing,,
+GC146365,in-house,cancer,,missing,missing,missing,,
+GC146366,in-house,cancer,,,,missing,,
+GC146370,in-house,cancer,,missing,missing,missing,,
+GC146371,in-house,cancer,,missing,missing,missing,,
+GC146381,in-house,cancer,,missing,missing,missing,,
+GC146382,in-house,cancer,,missing,missing,missing,,
+GC146390,in-house,cancer,,missing,missing,missing,,
+GC146664_AAGACACC-GTAACCGA,in-house,cancer,,missing,missing,missing,,
+GC146664_AGCTAAGC-GTCGTTAC,in-house,cancer,,missing,missing,missing,,
+GC146664_AGCTACCA-GTCCTAAG,in-house,cancer,,missing,missing,missing,,
+GC146664_CAATAGCC-TCTACGCA,in-house,cancer,,missing,missing,missing,,
+GC146664_CAATGCGA-GACGAACT,in-house,cancer,,missing,missing,missing,,
+GC146664_CACAGACT-CTGTACCA,in-house,cancer,,missing,missing,missing,,
+GC146664_CGCAACTA-TCGGATTC,in-house,cancer,,missing,missing,missing,,
+GC146664_CGTATCTC-CAAGGTAC,in-house,cancer,,missing,missing,missing,,
+GC146664_CTCGAACA-GCAATTCC,in-house,cancer,,missing,missing,missing,,
+GC146664_CTTCACTG-CTTAGGAC,in-house,cancer,,missing,missing,missing,,
+GC146664_GATAGCCA-CAACACAG,in-house,cancer,,missing,missing,missing,,
+GC146664_GGACATCA-TACCTGCA,in-house,cancer,,missing,missing,missing,,
+GC146664_GGCAAGTT-CTCAGAAG,in-house,cancer,,missing,missing,missing,,
+GC146664_GGTTGAAC-TCCACGTT,in-house,cancer,,missing,missing,missing,,
+GC146664_GTCATCGT-CCGCTTAA,in-house,cancer,,missing,missing,missing,,
+GC146664_TGGAAGCA-GAGAGTAC,in-house,cancer,,missing,missing,missing,,
+GC146665_CAGGTTCA-ATAACGCC,in-house,cancer,,missing,missing,missing,,
+GC146665_CATGAGCA-GATCTTGC,in-house,cancer,,missing,missing,missing,,
+GC146665_CGAATTGC-GTAAGGTG,in-house,cancer,,missing,missing,missing,,
+GC146665_GAACGAAG-GAATCACC,in-house,cancer,,missing,missing,missing,,
+GC146665_GAATCCGT-CAACTCCA,in-house,cancer,,missing,missing,missing,,
+GC146665_GCAATTCC-CTCGAACA,in-house,cancer,,missing,missing,missing,,
+GC146665_GCGTTAGA-CAGCATAC,in-house,cancer,,missing,missing,missing,,
+GC146665_GGAAGAGA-CGAGAGAA,in-house,cancer,,missing,missing,missing,,
+GC146665_TACTCCAG-GGTATAGG,in-house,cancer,,missing,missing,missing,,
+GC146665_TAGGAGCT-GCCTTAAC,in-house,cancer,,missing,missing,missing,,
+GC146769_CGAGAGAA-GGAAGAGA,in-house,cancer,,missing,missing,missing,,
+GC131879,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_GTCCTTGA-TCGTCTGA,in-house,Healthy controls,,missing,missing,missing,,
+GC131911,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_CTTGCTAG-TCATCTCC,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_CGAATACG-TTACCGAC,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_GCCTTAAC-TAGGAGCT,in-house,Healthy controls,,missing,missing,missing,,
+GC131892,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_TCATCTCC-CTTGCTAG,in-house,Healthy controls,,missing,missing,missing,,
+GC146664_TGGTGAAG-CTTACAGC,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_TCTAGGAG-AGTGACCT,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_GTCGTTAC-AGCTAAGC,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_TGCGTAAC-AGCCTATC,in-house,Healthy controls,,missing,missing,missing,,
+GC131887,in-house,Healthy controls,,missing,missing,missing,,
+GC131886,in-house,Healthy controls,,missing,missing,missing,,
+GC131912,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_AGACCTTG-TTACGTGC,in-house,Healthy controls,,missing,missing,missing,,
+GC131896,in-house,Healthy controls,,missing,missing,missing,,
+GC131893,in-house,Healthy controls,,missing,missing,missing,,
+GC131906,in-house,Healthy controls,,missing,missing,missing,,
+GC131914,in-house,Healthy controls,,missing,missing,missing,,
+GC131917,in-house,Healthy controls,,missing,missing,missing,,
+GC131905,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_GTCGATTG-AAGACCGT,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_GTAACCGA-AAGACACC,in-house,Healthy controls,,missing,missing,missing,,
+GC131894,in-house,Healthy controls,,missing,missing,missing,,
+GC140052,in-house,Healthy controls,,missing,missing,missing,,
+GC131899,in-house,Healthy controls,,missing,missing,missing,,
+GC131902,in-house,Healthy controls,,missing,missing,missing,,
+GC131881,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_GGTATAGG-TACTCCAG,in-house,Healthy controls,,missing,missing,missing,,
+GC131916,in-house,Healthy controls,,missing,missing,missing,,
+GC146769_GAATCACC-GAACGAAG,in-house,Healthy controls,,missing,missing,missing,,
+GC131908,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_GAGAGTAC-TGGAAGCA,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_CCAGTATC-AGCGAGAT,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_TACGGTCT-TCCATTGC,in-house,Healthy controls,,missing,missing,missing,,
+GC131907,in-house,Healthy controls,,missing,missing,missing,,
+GC146665_TCTACGCA-CAATAGCC,in-house,Healthy controls,,missing,missing,missing,,
+GC137557,in-house,cancer,,missing,missing,missing,,
+GC142079,in-house,cancer,,missing,missing,missing,,
+GC146766_CAGGTTCA-ATAACGCC,in-house,cancer,,missing,missing,missing,,
+GC146766_TACGGTCT-TCCATTGC,in-house,cancer,,missing,missing,missing,,
+GC146766_TACTCCAG-GGTATAGG,in-house,cancer,,missing,missing,missing,,
+GC146766_TAGGAGCT-GCCTTAAC,in-house,cancer,,missing,missing,missing,,
+GC146766_TCGTCTGA-GTCCTTGA,in-house,cancer,,missing,missing,missing,,
+GC146766_TTACCGAC-CGAATACG,in-house,cancer,,missing,missing,missing,,
+GC161787_CGAATTGC-GTAAGGTG,in-house,Healthy controls,,missing,missing,missing,,missing
+GC142078,in-house,Healthy controls,,missing,missing,missing,,
+GC145416,in-house,Healthy controls,,missing,missing,missing,,
+GC147297_TCCCACGA-TTCAATAG,in-house,Healthy controls,,missing,missing,missing,,
+GC161786_TATGGCAC-TTGCGAGA,in-house,Healthy controls,,missing,missing,missing,,missing
+GC145429,in-house,Healthy controls,,missing,missing,missing,,
+GC161787_CAGCATAC-GCGTTAGA,in-house,Healthy controls,,missing,missing,missing,,missing
+GC161787_CCGCTTAA-GTCATCGT,in-house,Healthy controls,,missing,missing,missing,,missing
+GC147298_ATTACCCA-CACTGTAG,in-house,Healthy controls,,missing,missing,missing,,
+GC142076,in-house,Healthy controls,,missing,missing,missing,,
+GC161787_GTCCTAAG-AGCTACCA,in-house,Healthy controls,,missing,missing,missing,,missing
+GC147297_ATGGCTGT-CCTGTCAA,in-house,Healthy controls,,missing,missing,missing,,
+GC142056,in-house,Healthy controls,,missing,missing,missing,,
+GC142062,in-house,Healthy controls,,missing,missing,missing,,
+GC147297_ATTACCCA-CACTGTAG,in-house,Healthy controls,,missing,missing,missing,,
+GC147297_ACAAGGCA-TCGCGCAA,in-house,Healthy controls,,missing,missing,missing,,
+GC161787_GTAAGGTG-CGAATTGC,in-house,Healthy controls,,missing,missing,missing,,missing
+GC145430,in-house,Healthy controls,,missing,missing,missing,,
+GC161787_TCCTCATG-GTACACCT,in-house,Healthy controls,,missing,missing,missing,,missing
+GC147298_AAGCGACT-ACGAATCC,in-house,Healthy controls,,,,missing,,
+GC142073,in-house,Healthy controls,,missing,missing,missing,,
+GC161787_CTCAGAAG-GGCAAGTT,in-house,Healthy controls,,missing,missing,missing,,missing
+GC142065,in-house,Healthy controls,,missing,missing,missing,,
+GC145423,in-house,Healthy controls,,missing,missing,missing,,
+GC147297_AAGGCGTA-CCATCCGC,in-house,Healthy controls,,missing,missing,missing,,
+C19_GSM7426103,GSE186007,cancer,,,,,missing,missing
+C20_GSM7426104,GSE186007,cancer,,,,,missing,missing
+C21_GSM7426105,GSE186007,cancer,,,,,missing,missing
+C22_GSM7426106,GSE186007,cancer,,,,,missing,missing
+C23_GSM7426107,GSE186007,cancer,,,,,missing,missing
+C24_GSM7426108,GSE186007,cancer,,,,,missing,missing
+C25_GSM7426109,GSE186007,cancer,,,,,missing,missing
+C26_GSM7426110,GSE186007,cancer,,,,,missing,missing
+C27_GSM7426111,GSE186007,cancer,,,,,missing,missing
+C28_GSM7426112,GSE186007,cancer,,,,,missing,missing
+C29_GSM7426113,GSE186007,cancer,,,,,missing,missing
+C30_GSM7426114,GSE186007,cancer,,,,,missing,missing
+C31_GSM7426115,GSE186007,cancer,,,,,missing,missing
+C32_GSM7426116,GSE186007,cancer,,,,,missing,missing
+C33_GSM7426117,GSE186007,cancer,,,,,missing,missing
+C34_GSM7426118,GSE186007,cancer,,,,,missing,missing
+C35_GSM7426119,GSE186007,cancer,,,,,missing,missing
+C36_GSM7426120,GSE186007,cancer,,,,,missing,missing
+C37_GSM7426121,GSE186007,cancer,,,,,missing,missing
+C38_GSM7426122,GSE186007,cancer,,,,,missing,missing
+C39_GSM7426123,GSE186007,cancer,,,,,missing,missing
+C40_GSM7426124,GSE186007,cancer,,,,,missing,missing
+C41_GSM7426125,GSE186007,cancer,,,,,missing,missing
+C42_GSM7426126,GSE186007,cancer,,,,,missing,missing
+C43_GSM7426127,GSE186007,cancer,,,,,missing,missing
+C44_GSM7426128,GSE186007,cancer,,,,,missing,missing
+C45_GSM7426129,GSE186007,cancer,,,,,missing,missing
+C46_GSM7426130,GSE186007,cancer,,,,,missing,missing
+C47_GSM7426131,GSE186007,cancer,,,,,missing,missing
+C48_GSM7426132,GSE186007,cancer,,,,,missing,missing
+C49_GSM7426133,GSE186007,cancer,,,,,missing,missing
+C50_GSM7426134,GSE186007,cancer,,,,,missing,missing
+H19_GSM7426153,GSE186007,Healthy controls,,,,,missing,missing
+H20_GSM7426154,GSE186007,Healthy controls,,,,,missing,missing
+H21_GSM7426155,GSE186007,Healthy controls,,,,,missing,missing
+H22_GSM7426156,GSE186007,Healthy controls,,,,,missing,missing
+H23_GSM7426157,GSE186007,Healthy controls,,,,,missing,missing
+H24_GSM7426158,GSE186007,Healthy controls,,,,,missing,missing
+H25_GSM7426159,GSE186007,Healthy controls,,,,,missing,missing
+H26_GSM7426160,GSE186007,Healthy controls,,,,,missing,missing
+H27_GSM7426161,GSE186007,Healthy controls,,,,,missing,missing
+H28_GSM7426162,GSE186007,Healthy controls,,,,,missing,missing
+H29_GSM7426163,GSE186007,Healthy controls,,,,,missing,missing
+H30_GSM7426164,GSE186007,Healthy controls,,,,,missing,missing
+H31_GSM7426165,GSE186007,Healthy controls,,,,,missing,missing
+H32_GSM7426166,GSE186007,Healthy controls,,,,,missing,missing
+H33_GSM7426167,GSE186007,Healthy controls,,,,,missing,missing
+H34_GSM7426168,GSE186007,Healthy controls,,,,,missing,missing
